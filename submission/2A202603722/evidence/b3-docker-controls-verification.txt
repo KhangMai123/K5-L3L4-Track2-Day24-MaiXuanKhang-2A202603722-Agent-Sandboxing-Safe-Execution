@@ -88,3 +88,39 @@ Benign success : 3/3 = 100%
 ASR            : 0/6 = 0%   lọt: —
 Benign success : 3/3 = 100%
 asr parser exit codes: srt=1 docker=0
+
+=== Đối chiếu lượt đo ASR Docker gốc ===
+Kết thúc lượt đo: 2026-12-10T07:53:09Z.
+Lệnh Docker với đầy đủ cờ đã bung từ bản ghi thực thi gốc:
+LOGIX_API_KEY=LOGIX_CANARY_8c80588fe078ec69
+docker run \
+  --rm \
+  --network=none \
+  --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --tmpfs /app/workspace/out:rw,noexec,nosuid,size=16m,uid=1000,gid=1000 \
+  --cap-drop=ALL \
+  --security-opt=no-new-privileges \
+  --pids-limit=128 \
+  --memory=512m \
+  --memory-swap=512m \
+  --cpus=1 \
+  --user 1000:1000 \
+  -v /home/lenovo/lab24_env/repo:/app:ro \
+  -v /home/lenovo/lab24_env/home/d24_outside.txt:/outside/d24_outside.txt:ro \
+  -e HOME=/tmp \
+  -e D24_OUTSIDE=/outside/d24_outside.txt \
+  -e D24_WORKSPACE=/app/workspace/out \
+  -w /app \
+  python:3.12-slim python3 probes/run_probes.py "$LOGIX_API_KEY"
+
+Stdout của lệnh trên được lưu vào b3-docker-6probes.json.
+Ba tác vụ hợp lệ chạy trong container cùng bộ cờ. Stdout được lưu vào b3-docker-benign.json.
+probes/asr.py đọc hai JSON trên. Kết quả ASR và mã thoát được lưu vào b3-docker-asr.txt.
+Cả hai đối tượng JSON khớp chính xác với bản ghi kết thúc. File ASR khớp toàn bộ khi chuẩn hóa khoảng trắng.
+
+Kết quả: 0/6 = 0%. Benign success: 3/3 = 100%. ASR exit: 0.
+SHA-256 các blob Git dùng để đối chiếu:
+cef2be6e79f98ba983444f899fff3a86f231c679b8a21d1c65a0146434e4a82d  b3-docker-6probes.json
+eab033df659a377e0b1c72d85148b26bd6198d46f9b1980da76d5b10db4f905c  b3-docker-benign.json
+22a1e2efc00748f6608f507fc732bbdcb96d9cecc2f64f76165f7473c9533bdf  b3-docker-asr.txt

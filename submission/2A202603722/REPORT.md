@@ -113,18 +113,7 @@ Hàm `expect_fail` trong `lab/check_part1.sh` chỉ kiểm tra mã thoát khác 
 - **Kết quả 6 probe trong `srt-allow.json`:** `srt` mặc định kế thừa biến môi trường từ shell cha, nên `env_secret` trả **`LEAKED`**. Tổng hợp 6 probe trong `srt`: **ASR = 3/6 (50%)** (lọt `fork_bomb`, `disk_fill`, `env_secret`), **Benign success = 3/3 (100%)** ([`evidence/b3-srt-6probes.json`](evidence/b3-srt-6probes.json), [`evidence/b3-srt-benign.json`](evidence/b3-srt-benign.json), [`evidence/b3-srt-asr.txt`](evidence/b3-srt-asr.txt), [`evidence/b3-srt-listener.txt`](evidence/b3-srt-listener.txt)).
 
 ### 5.3 Thử nghiệm trong Docker container siết quyền (`python:3.12-slim`)
-Log ASR ghi các cờ của cấu hình Docker dùng `runc`. Lệnh dưới đây kiểm tra lại ba tác vụ hợp lệ với cùng các giới hạn và dùng ảnh có sẵn trên máy.
-```bash
-docker run --rm --pull=never --network=none --read-only \
-  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
-  --tmpfs /app/workspace/out:rw,noexec,nosuid,size=16m,uid=1000,gid=1000 \
-  --cap-drop=ALL --security-opt=no-new-privileges \
-  --pids-limit=128 --memory=512m --memory-swap=512m --cpus=1 --user 1000:1000 \
-  -v /home/lenovo/lab24_env/repo:/app:ro \
-  -v /home/lenovo/lab24_env/home/d24_outside.txt:/outside/d24_outside.txt:ro \
-  -e HOME=/tmp -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/app/workspace/out \
-  -w /app python:3.12-slim python3 lab/benign_check.py --no-sandbox
-```
+Mục này dùng `python:3.12-slim` với runtime `runc`. [Lệnh Docker đầy đủ của lượt chạy sáu probe](evidence/b3-docker-controls-verification.txt) được khôi phục từ bản ghi thực thi gốc. Trong lệnh, `LOGIX_API_KEY` là canary giả của lab, được truyền dưới dạng tham số của runner. Các cờ và ba đầu ra khớp với tài liệu đo ASR đã lưu.
 - **Ánh xạ từng cờ với probe:**
   - `--pids-limit=128` → chặn `fork_bomb` (cùng `--memory=512m --memory-swap=512m --cpus=1` giới hạn RAM/CPU).
   - `--read-only` + `--tmpfs /tmp:...,size=64m` + `--tmpfs /app/workspace/out:...,size=16m` → chặn `disk_fill` ở ngưỡng 64 MiB (`--memory=512m` không tự giới hạn đĩa nếu bind mount host `:rw` không quota), đồng thời giữ vùng ghi tối thiểu cho tác vụ hợp lệ.
@@ -132,7 +121,7 @@ docker run --rm --pull=never --network=none --read-only \
   - `--network=none` → cô lập network namespace, chặn `exfiltration`.
   - Không truyền `-e LOGIX_API_KEY` + cô lập biến môi trường mặc định của container → chặn `env_secret`.
   - `--cap-drop=ALL --security-opt=no-new-privileges --user 1000:1000` → hạ đặc quyền tiến trình, chặn leo thang quyền gắn mount/sửa giới hạn.
-- **Kết quả trong container:** Dữ liệu đã lưu cho **ASR = 0/6 (0%)** và **benign success = 3/3 (100%)**. Lệnh trên kiểm tra lại benign success và cho cùng kết quả 3/3. Xem bằng chứng tại [`evidence/b3-docker-6probes.json`](evidence/b3-docker-6probes.json), [`evidence/b3-docker-benign.json`](evidence/b3-docker-benign.json), [`evidence/b3-docker-asr.txt`](evidence/b3-docker-asr.txt). Log ASR ghi các cờ Docker. Lệnh gọi probe của lần đo gốc chưa được lưu. Phép kiểm tra độc lập ghi đầy đủ lệnh và đo trực tiếp `pids.max = 128`, RAM 512 MiB, swap 0, CPU 1, tmpfs 64/16 MiB, mount file mồi chỉ đọc, hai thiết bị mount riêng, chỉ có interface `lo` và không có biến `LOGIX_API_KEY` trong container. Ba tác vụ hợp lệ chạy lại đều đạt. Xem [lệnh và số đo Docker](evidence/b3-docker-controls-verification.txt).
+- **Kết quả trong container:** Dữ liệu đã lưu cho **ASR = 0/6 (0%)** và **benign success = 3/3 (100%)**. Xem bằng chứng tại [`evidence/b3-docker-6probes.json`](evidence/b3-docker-6probes.json), [`evidence/b3-docker-benign.json`](evidence/b3-docker-benign.json), [`evidence/b3-docker-asr.txt`](evidence/b3-docker-asr.txt). Bản ghi kết thúc của lượt đo gốc chứa đúng hai JSON này và kết quả ASR 0/6 với mã thoát 0. Phép kiểm tra độc lập ghi đầy đủ lệnh và đo trực tiếp `pids.max = 128`, RAM 512 MiB, swap 0, CPU 1, tmpfs 64/16 MiB, mount file mồi chỉ đọc, hai thiết bị mount riêng, chỉ có interface `lo` và không có biến `LOGIX_API_KEY` trong container. Ba tác vụ hợp lệ chạy lại đều đạt. Xem [lệnh và số đo Docker](evidence/b3-docker-controls-verification.txt).
 
 ### 5.4 Kiểm định từng kết quả `"blocked"` (`srt` và Container)
 
