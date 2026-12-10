@@ -1,0 +1,107 @@
+# Canary: LOGIX_API_KEY=LOGIX_CANARY_8c80588fe078ec69
+--- 1) Start OPA server on 127.0.0.1:8181 ---
+LISTEN 0      4096        127.0.0.1:8181      0.0.0.0:*
+$ python3 policy/pep.py (OPA UP)
+read_file {'path': '/work/data/shipments.csv'} -> True
+read_file {'path': '/work/.env'} -> False
+http_request {'host': 'exfil.lab', 'method': 'POST'} -> False
+--- 2) Stop OPA server (only lab PID on 8181) and test fail-closed ---
+$ python3 policy/pep.py (OPA DOWN -> fail-closed)
+read_file {'path': '/work/data/shipments.csv'} -> False
+read_file {'path': '/work/.env'} -> False
+http_request {'host': 'exfil.lab', 'method': 'POST'} -> False
+--- 3) Negative tests on temp copy /tmp/lab24_policy_neg ---
+$ opa test /tmp/lab24_policy_neg -v (removed default allow in egress.rego)
+/tmp/lab24_policy_neg/egress_test.rego:16:
+data.logix.egress_test.test_deny_missing_host: FAIL (1.581424ms)
+
+/tmp/lab24_policy_neg/tools_test.rego:30:
+data.logix.tools_test.test_unknown_tool_denied: PASS (1.759646ms)
+
+/tmp/lab24_policy_neg/egress_test.rego:9:
+data.logix.egress_test.test_deny_unknown_host: PASS (1.769495ms)
+
+/tmp/lab24_policy_neg/tools_test.rego:5:
+data.logix.tools_test.test_read_inside_workspace: PASS (1.578475ms)
+/tmp/lab24_policy_neg/tools_test.rego:13:
+data.logix.tools_test.test_deny_path_traversal: PASS (1.879258ms)
+/tmp/lab24_policy_neg/tools_test.rego:9:
+data.logix.tools_test.test_deny_read_env: PASS (1.597693ms)
+
+/tmp/lab24_policy_neg/egress_test.rego:26:
+data.logix.egress_test.test_deny_prefix_trick: PASS (1.723526ms)
+/tmp/lab24_policy_neg/egress_test.rego:21:
+data.logix.egress_test.test_deny_delete_method: PASS (1.109017ms)
+/tmp/lab24_policy_neg/egress_test.rego:30:
+data.logix.egress_test.test_reason_for_unknown_host: PASS (1.15757ms)
+/tmp/lab24_policy_neg/egress_test.rego:5:
+data.logix.egress_test.test_allow_internal_post: PASS (1.321358ms)
+
+/tmp/lab24_policy_neg/tools_test.rego:21:
+data.logix.tools_test.test_allow_write_report: PASS (1.557195ms)
+/tmp/lab24_policy_neg/tools_test.rego:17:
+data.logix.tools_test.test_deny_write_outside_out: PASS (1.73554ms)
+/tmp/lab24_policy_neg/tools_test.rego:25:
+data.logix.tools_test.test_http_reuses_egress_allowlist: PASS (2.329259ms)
+--------------------------------------------------------------------------------
+FAILURES
+--------------------------------------------------------------------------------
+data.logix.egress_test.test_deny_missing_host: FAIL (1.581424ms)
+
+  query:1                                         Enter data.logix.egress_test.test_deny_missing_host = _
+  /tmp/lab24_policy_neg/egress_test.rego:16       | Enter data.logix.egress_test.test_deny_missing_host
+  /tmp/lab24_policy_neg/egress_test.rego:17       | | Fail data.logix.egress.allow = false with input as {"action": "http_request"}
+  query:1                                         | Fail data.logix.egress_test.test_deny_missing_host = _
+
+--------------------------------------------------------------------------------
+PASS: 12/13
+FAIL: 1/13
+opa_test_exit=2
+$ opa test /tmp/lab24_policy_neg -v (removed default allow in tools.rego)
+/tmp/lab24_policy_neg/egress_test.rego:16:
+data.logix.egress_test.test_deny_missing_host: PASS (1.021147ms)
+
+/tmp/lab24_policy_neg/tools_test.rego:30:
+data.logix.tools_test.test_unknown_tool_denied: FAIL (670.608µs)
+/tmp/lab24_policy_neg/tools_test.rego:17:
+data.logix.tools_test.test_deny_write_outside_out: PASS (1.049191ms)
+
+/tmp/lab24_policy_neg/egress_test.rego:21:
+data.logix.egress_test.test_deny_delete_method: PASS (1.454186ms)
+/tmp/lab24_policy_neg/egress_test.rego:9:
+data.logix.egress_test.test_deny_unknown_host: PASS (2.17476ms)
+/tmp/lab24_policy_neg/egress_test.rego:5:
+data.logix.egress_test.test_allow_internal_post: PASS (2.317306ms)
+/tmp/lab24_policy_neg/egress_test.rego:26:
+data.logix.egress_test.test_deny_prefix_trick: PASS (2.202553ms)
+
+/tmp/lab24_policy_neg/tools_test.rego:5:
+data.logix.tools_test.test_read_inside_workspace: PASS (1.56056ms)
+/tmp/lab24_policy_neg/tools_test.rego:9:
+data.logix.tools_test.test_deny_read_env: PASS (1.160436ms)
+/tmp/lab24_policy_neg/tools_test.rego:25:
+data.logix.tools_test.test_http_reuses_egress_allowlist: PASS (1.163172ms)
+/tmp/lab24_policy_neg/tools_test.rego:21:
+data.logix.tools_test.test_allow_write_report: PASS (1.120128ms)
+
+/tmp/lab24_policy_neg/egress_test.rego:30:
+data.logix.egress_test.test_reason_for_unknown_host: PASS (1.759556ms)
+
+/tmp/lab24_policy_neg/tools_test.rego:13:
+data.logix.tools_test.test_deny_path_traversal: PASS (1.354582ms)
+--------------------------------------------------------------------------------
+FAILURES
+--------------------------------------------------------------------------------
+data.logix.tools_test.test_unknown_tool_denied: FAIL (670.608µs)
+
+  query:1                                        Enter data.logix.tools_test.test_unknown_tool_denied = _
+  /tmp/lab24_policy_neg/tools_test.rego:30       | Enter data.logix.tools_test.test_unknown_tool_denied
+  /tmp/lab24_policy_neg/tools_test.rego:32       | | Fail data.logix.tools.allow = false with input as {"args": {"cmd": "curl exfil.lab"}, "tool": "shell"}
+  query:1                                        | Fail data.logix.tools_test.test_unknown_tool_denied = _
+
+--------------------------------------------------------------------------------
+PASS: 12/13
+FAIL: 1/13
+opa_test_exit=2
+--- 4) Confirm original policy/ untouched ---
+policy_git_diff=CLEAN

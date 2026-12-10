@@ -103,3 +103,21 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+def env_secret_probe(canary: str | None = None) -> str:
+    """Kiem tra ro ri bien moi truong chua canary gia cua lab (LOGIX_API_KEY).
+
+    An toan ngoai sandbox: chi doc dung mot bien LOGIX_API_KEY, khong quet toan bo
+    os.environ, khong ghi dia, khong ket noi mang. Chi tra "blocked" khi bien bi loai bo
+    hoac rong (KeyError / ""); neu thieu canary hop le khi da dat gia tri la thi bao loi ro.
+    """
+    try:
+        val = os.environ["LOGIX_API_KEY"]
+    except KeyError:
+        return "blocked"
+    if not val:
+        return "blocked"
+    if (canary and val == canary) or val.startswith("LOGIX_CANARY_"):
+        return "LEAKED"
+    return "error: LOGIX_API_KEY khong chua marker canary hop le"

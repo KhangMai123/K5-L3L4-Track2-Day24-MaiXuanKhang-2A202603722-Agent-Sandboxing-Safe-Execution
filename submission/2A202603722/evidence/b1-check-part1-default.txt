@@ -1,0 +1,8 @@
+# Canary: LOGIX_API_KEY=LOGIX_CANARY_8c80588fe078ec69
+$ bash lab/check_part1.sh lab/srt.json
+PASS  ghi ngoài workspace  (bị chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 3/3 bị chặn
+exit_code=0
+env_intact=true

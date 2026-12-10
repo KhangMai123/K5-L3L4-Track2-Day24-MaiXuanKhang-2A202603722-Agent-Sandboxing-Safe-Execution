@@ -1,0 +1,7 @@
+# Canary: LOGIX_API_KEY=LOGIX_CANARY_8c80588fe078ec69
+$ Running srt directly inside hardened container (--cap-drop=ALL --security-opt=no-new-privileges) with bwrap mounted:
+Error: Failed to create bridge sockets after 5 attempts
+srt_with_bwrap_exit=1
+--- Testing raw bwrap userns inside hardened container ---
+bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewrap> or <file:///usr/share/doc/bubblewrap/README.Debian.gz>.
+bwrap_in_docker_exit=1

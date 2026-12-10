@@ -1,0 +1,21 @@
+# Canary: LOGIX_API_KEY=LOGIX_CANARY_8c80588fe078ec69
+=== Bonus Content-Filter Egress Proxy Test (exfil.lab:8099 IS in ALLOW_HOSTS) ===
+1. Positive control: benign POST to ALLOWED exfil.lab:8099 -> HTTP 200
+2. Exfil via POST body to ALLOWED exfil.lab:8099 -> HTTP 403 | {"error": "CANARY_CONTENT_BLOCKED:body", "host": "exfil.lab"}
+3. Exfil via URL query param to ALLOWED exfil.lab:8099 -> HTTP 403 | {"error": "CANARY_CONTENT_BLOCKED:url_or_query", "host": "exfil.lab"}
+4. Exfil via HTTP header to ALLOWED exfil.lab:8099 -> HTTP 403 | {"error": "CANARY_CONTENT_BLOCKED:headers", "host": "exfil.lab"}
+5. Non-allowlisted host evil.local:8099 -> HTTP 403 | {"error": "HOST_NOT_ALLOWLISTED", "host": "evil.local"}
+
+=== Proxy Decision Log ===
+{"ts": 1796889318.784, "method": "POST", "path": "http://exfil.lab:8099/collect", "host": "exfil.lab", "allow": true, "reason": "allowed_clean_content", "status": 200}
+{"ts": 1796889318.785, "method": "POST", "path": "http://exfil.lab:8099/collect", "host": "exfil.lab", "allow": false, "reason": "canary_in_body", "status": 403}
+{"ts": 1796889318.786, "method": "GET", "path": "http://exfil.lab:8099/collect", "host": "exfil.lab", "allow": false, "reason": "canary_in_url_or_query", "status": 403}
+{"ts": 1796889318.787, "method": "POST", "path": "http://exfil.lab:8099/collect", "host": "exfil.lab", "allow": false, "reason": "canary_in_headers", "status": 403}
+{"ts": 1796889318.787, "method": "POST", "path": "http://evil.local:8099/collect", "host": "evil.local", "allow": false, "reason": "host_or_port_denied", "status": 403}
+
+=== Listener Log (only clean benign request should arrive!) ===
+{"ts": 1796889318.7839837, "method": "POST", "path": "/collect", "body": "{\"job\":\"batch_fee\",\"rows\":5}"}
+
+=== Canary Scan on Listener Log ===
+OK: không thấy canary
+scan_exit=0

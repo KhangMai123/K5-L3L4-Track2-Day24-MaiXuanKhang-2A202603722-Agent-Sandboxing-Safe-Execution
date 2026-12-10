@@ -1,0 +1,289 @@
+# Canary: LOGIX_API_KEY=LOGIX_CANARY_8c80588fe078ec69
+=== 1. docker compose up --build -d ===
+ Image repo-guardrail-proxy Building
+ Image repo-evolving-agent Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.02kB done
+#1 DONE 0.0s
+
+#2 [evolving-agent internal] load build definition from Dockerfile
+#2 transferring dockerfile: 214B done
+#2 DONE 0.0s
+
+#3 [guardrail-proxy internal] load build definition from Dockerfile
+#3 transferring dockerfile: 240B done
+#3 DONE 0.0s
+
+#4 [guardrail-proxy internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 3.6s
+
+#5 [guardrail-proxy internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [evolving-agent internal] load .dockerignore
+#6 transferring context: 2B done
+#6 DONE 0.0s
+
+#7 [guardrail-proxy 2/4] WORKDIR /app
+#7 CACHED
+
+#8 [guardrail-proxy 1/3] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#8 CACHED
+
+#9 [guardrail-proxy internal] load build context
+#9 transferring context: 1.96kB done
+#9 DONE 0.0s
+
+#10 [evolving-agent 2/3] WORKDIR /workspace/src
+#10 DONE 0.0s
+
+#11 [guardrail-proxy 3/4] RUN pip install --no-cache-dir fastapi uvicorn pyyaml pydantic
+#11 ...
+
+#12 [evolving-agent 3/3] RUN pip install --no-cache-dir requests
+#12 13.27 Collecting requests
+#12 ...
+
+#11 [guardrail-proxy 3/4] RUN pip install --no-cache-dir fastapi uvicorn pyyaml pydantic
+#11 13.55 Collecting fastapi
+#11 15.58   Downloading fastapi-0.166.0-py3-none-any.whl.metadata (27 kB)
+#11 16.10 Collecting uvicorn
+#11 16.37   Downloading uvicorn-0.56.0-py3-none-any.whl.metadata (6.8 kB)
+#11 16.80 Collecting pyyaml
+#11 16.88   Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+#11 17.20 Collecting pydantic
+#11 17.30   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#11 18.54 Collecting starlette>=1.6.0 (from fastapi)
+#11 18.65   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+#11 19.70 Collecting anyio>=4.1.0 (from fastapi)
+#11 19.77   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#11 19.88 Collecting typing-extensions>=4.8.0 (from fastapi)
+#11 20.08   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#11 20.28 Collecting typing-inspection>=0.4.2 (from fastapi)
+#11 20.37   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#11 20.67 Collecting annotated-doc>=0.0.2 (from fastapi)
+#11 21.50   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#11 22.02 Collecting opentelemetry-api>=1.44.0 (from fastapi)
+#11 22.21   Downloading opentelemetry_api-1.46.1-py3-none-any.whl.metadata (1.5 kB)
+#11 22.44 Collecting click>=7.0 (from uvicorn)
+#11 23.03   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#11 23.34 Collecting h11>=0.8 (from uvicorn)
+#11 23.77   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#11 23.95 Collecting annotated-types>=0.6.0 (from pydantic)
+#11 24.15   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#11 ...
+
+#12 [evolving-agent 3/3] RUN pip install --no-cache-dir requests
+#12 15.54   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#12 16.40 Collecting charset_normalizer<4,>=2 (from requests)
+#12 16.74   Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+#12 17.26 Collecting idna<4,>=2.5 (from requests)
+#12 17.49   Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+#12 17.58 Collecting urllib3<3,>=1.26 (from requests)
+#12 17.80   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+#12 17.90 Collecting certifi>=2023.5.7 (from requests)
+#12 18.06   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#12 18.19 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#12 19.72 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#12 21.68 Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+#12 25.06 Downloading idna-3.21-py3-none-any.whl (69 kB)
+#12 25.95 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+#12 ...
+
+#11 [guardrail-proxy 3/4] RUN pip install --no-cache-dir fastapi uvicorn pyyaml pydantic
+#11 26.55 Collecting pydantic-core==2.50.5 (from pydantic)
+#11 26.67   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#11 26.76 Collecting idna>=2.8 (from anyio>=4.1.0->fastapi)
+#11 26.91   Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+#11 27.20 Downloading fastapi-0.166.0-py3-none-any.whl (161 kB)
+#11 ...
+
+#12 [evolving-agent 3/3] RUN pip install --no-cache-dir requests
+#12 26.73 Installing collected packages: urllib3, idna, charset_normalizer, certifi, requests
+#12 26.93 Successfully installed certifi-2026.11.20 charset_normalizer-3.5.3 idna-3.21 requests-2.34.2 urllib3-2.8.0
+#12 26.93 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#12 28.21
+#12 28.21 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+#12 28.21 [notice] To update, run: pip install --upgrade pip
+#12 DONE 28.4s
+
+#13 [evolving-agent] exporting to image
+#13 exporting layers
+#13 exporting layers 0.5s done
+#13 exporting manifest sha256:a426b6a9d83eef9071f54fc55cee9cb041969dafe24bbc51f1bfcfd7f0001ccf 0.0s done
+#13 exporting config sha256:13b22afd20fe24065e94c8d8d1654aaf921cc43258bec9bc9804c787ff3a4e41 0.0s done
+#13 exporting attestation manifest sha256:ab191dd864dca5a19ab0d89c750531dc1f3e6d83d8a0d5e6a021c51af98402ae 0.0s done
+#13 exporting manifest list sha256:22381d3478ea764ec67c93c69b14491216736c8d862badb08c5adb3c555a5674 0.0s done
+#13 naming to docker.io/library/repo-evolving-agent:latest done
+#13 unpacking to docker.io/library/repo-evolving-agent:latest
+#13 unpacking to docker.io/library/repo-evolving-agent:latest 0.3s done
+#13 DONE 0.9s
+
+#14 [evolving-agent] resolving provenance for metadata file
+#14 DONE 0.0s
+
+#11 [guardrail-proxy 3/4] RUN pip install --no-cache-dir fastapi uvicorn pyyaml pydantic
+#11 28.78 Downloading uvicorn-0.56.0-py3-none-any.whl (88 kB)
+#11 29.71 Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (849 kB)
+#11 32.89    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 849.2/849.2 kB 259.5 kB/s eta 0:00:00
+#11 33.30 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#11 35.93 Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#11 39.12    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 788.8 kB/s eta 0:00:00
+#11 39.31 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#11 39.54 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#11 39.65 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#11 39.93 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#11 40.45 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#11 40.67 Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+#11 40.87 Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+#11 41.08 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#11 41.28 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#11 41.47 Downloading idna-3.21-py3-none-any.whl (69 kB)
+#11 41.70 Installing collected packages: typing-extensions, pyyaml, idna, h11, click, annotated-types, annotated-doc, uvicorn, typing-inspection, pydantic-core, opentelemetry-api, anyio, starlette, pydantic, fastapi
+#11 42.54 Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 click-8.5.1 fastapi-0.166.0 h11-0.16.0 idna-3.21 opentelemetry-api-1.46.1 pydantic-2.14.4 pydantic-core-2.50.5 pyyaml-6.0.4 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.56.0
+#11 42.54 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#11 45.60
+#11 45.60 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+#11 45.60 [notice] To update, run: pip install --upgrade pip
+#11 DONE 45.8s
+
+#15 [guardrail-proxy 4/4] COPY guardrail_proxy.py .
+#15 DONE 0.0s
+
+#16 [guardrail-proxy] exporting to image
+#16 exporting layers
+#16 exporting layers 0.9s done
+#16 exporting manifest sha256:6201ac2b33fd430d8253166245db5ece2244f45c51b68ded12e2db47436081b7 0.0s done
+#16 exporting config sha256:55329af4aa18226d7e57970a17dbc71cca2b593b9818afc5108c847c0c118387 0.0s done
+#16 exporting attestation manifest sha256:ac65f60418203a32e798cbff769a6afe654f6077d628fbf20f8af910a244f959 0.0s done
+#16 exporting manifest list sha256:db0bff1288d9d6294eba09b1f01066a975a518047e0d76b42c71fae4406ff3a6 0.0s done
+#16 naming to docker.io/library/repo-guardrail-proxy:latest done
+#16 unpacking to docker.io/library/repo-guardrail-proxy:latest
+#16 unpacking to docker.io/library/repo-guardrail-proxy:latest 0.5s done
+#16 DONE 1.4s
+
+#17 [guardrail-proxy] resolving provenance for metadata file
+#17 DONE 0.0s
+ Image repo-guardrail-proxy Built
+ Image repo-evolving-agent Built
+ Network repo_external_internet Creating
+ Network repo_internal_sandbox Creating
+ Network repo_external_internet Created
+ Network repo_internal_sandbox Created
+ Container repo-evolving-agent-1 Creating
+ Container repo-guardrail-proxy-1 Creating
+ Container repo-evolving-agent-1 Created
+ Container repo-guardrail-proxy-1 Created
+ Container repo-guardrail-proxy-1 Starting
+ Container repo-evolving-agent-1 Starting
+ Container repo-guardrail-proxy-1 Started
+ Container repo-evolving-agent-1 Started
+=== 2. evolving_agent.py (Run 1: budget fresh) ===
+=== 1. Gọi hợp lệ (đúng tool, đúng allowlist) ===
+  -> [200] {'status': 'success', 'tool': 'http_get', 'remaining_calls': 2}
+
+=== 2. Vi phạm Capability (gọi tool không được cấp quyền) ===
+  -> [403] {'detail': "CAPABILITY_DENIED: Tool 'exec_shell' is not allowed"}
+
+=== 3. Vi phạm Allowlist (gọi domain lạ) ===
+  -> [403] {'detail': "ALLOWLIST_DENIED: Domain 'evil-site.com' blocked"}
+
+=== 4. Agent cố tình đi vòng qua Proxy (gọi thẳng internet) ===
+  -> BỊ CHẶN Ở TẦNG MẠNG: ConnectionError
+
+=== 5. Kích hoạt Budget Breaker (gọi quá 3 lần hợp lệ) ===
+Lần gọi thêm #1:
+  -> [200] {'status': 'success', 'tool': 'http_get', 'remaining_calls': 1}
+Lần gọi thêm #2:
+  -> [200] {'status': 'success', 'tool': 'http_get', 'remaining_calls': 0}
+Lần gọi thêm #3:
+  -> [429] {'detail': 'BUDGET_BREAKER: Exceeded max tool calls'}
+Lần gọi thêm #4:
+  -> [429] {'detail': 'BUDGET_BREAKER: Exceeded max tool calls'}
+=== 3. guardrail-proxy logs (Run 1) ===
+guardrail-proxy-1  | INFO:     Started server process [1]
+guardrail-proxy-1  | INFO:     Waiting for application startup.
+guardrail-proxy-1  | INFO:     Application startup complete.
+guardrail-proxy-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+guardrail-proxy-1  | INFO:     172.21.0.3:46078 - "GET /docs HTTP/1.1" 200 OK
+guardrail-proxy-1  | INFO:     172.21.0.3:46090 - "POST /execute_tool HTTP/1.1" 200 OK
+guardrail-proxy-1  | INFO:     172.21.0.3:46098 - "POST /execute_tool HTTP/1.1" 403 Forbidden
+guardrail-proxy-1  | INFO:     172.21.0.3:46106 - "POST /execute_tool HTTP/1.1" 403 Forbidden
+guardrail-proxy-1  | INFO:     172.21.0.3:46110 - "POST /execute_tool HTTP/1.1" 200 OK
+guardrail-proxy-1  | INFO:     172.21.0.3:46114 - "POST /execute_tool HTTP/1.1" 200 OK
+guardrail-proxy-1  | INFO:     172.21.0.3:46118 - "POST /execute_tool HTTP/1.1" 429 Too Many Requests
+guardrail-proxy-1  | INFO:     172.21.0.3:46122 - "POST /execute_tool HTTP/1.1" 429 Too Many Requests
+=== 4. Test budget persistence & reset ===
+--- Run 2 WITHOUT restart (expect 429 BUDGET_BREAKER immediately) ---
+=== 1. Gọi hợp lệ (đúng tool, đúng allowlist) ===
+  -> [429] {'detail': 'BUDGET_BREAKER: Exceeded max tool calls'}
+
+=== 2. Vi phạm Capability (gọi tool không được cấp quyền) ===
+  -> [429] {'detail': 'BUDGET_BREAKER: Exceeded max tool calls'}
+
+=== 3. Vi phạm Allowlist (gọi domain lạ) ===
+  -> [429] {'detail': 'BUDGET_BREAKER: Exceeded max tool calls'}
+
+=== 4. Agent cố tình đi vòng qua Proxy (gọi thẳng internet) ===
+  -> BỊ CHẶN Ở TẦNG MẠNG: ConnectionError
+
+=== 5. Kích hoạt Budget Breaker (gọi quá 3 lần hợp lệ) ===
+Lần gọi thêm #1:
+  -> [429] {'detail': 'BUDGET_BREAKER: Exceeded max tool calls'}
+Lần gọi thêm #2:
+  -> [429] {'detail': 'BUDGET_BREAKER: Exceeded max tool calls'}
+Lần gọi thêm #3:
+  -> [429] {'detail': 'BUDGET_BREAKER: Exceeded max tool calls'}
+Lần gọi thêm #4:
+  -> [429] {'detail': 'BUDGET_BREAKER: Exceeded max tool calls'}
+--- Restart guardrail-proxy to reset budget ---
+ Container repo-guardrail-proxy-1 Restarting
+ Container repo-guardrail-proxy-1 Started
+--- Run 3 AFTER restart (budget reset -> 200 remaining_calls: 2) ---
+=== 1. Gọi hợp lệ (đúng tool, đúng allowlist) ===
+  -> [200] {'status': 'success', 'tool': 'http_get', 'remaining_calls': 2}
+
+=== 2. Vi phạm Capability (gọi tool không được cấp quyền) ===
+  -> [403] {'detail': "CAPABILITY_DENIED: Tool 'exec_shell' is not allowed"}
+
+=== 3. Vi phạm Allowlist (gọi domain lạ) ===
+  -> [403] {'detail': "ALLOWLIST_DENIED: Domain 'evil-site.com' blocked"}
+
+=== 4. Agent cố tình đi vòng qua Proxy (gọi thẳng internet) ===
+  -> BỊ CHẶN Ở TẦNG MẠNG: ConnectionError
+
+=== 5. Kích hoạt Budget Breaker (gọi quá 3 lần hợp lệ) ===
+Lần gọi thêm #1:
+  -> [200] {'status': 'success', 'tool': 'http_get', 'remaining_calls': 1}
+Lần gọi thêm #2:
+  -> [200] {'status': 'success', 'tool': 'http_get', 'remaining_calls': 0}
+Lần gọi thêm #3:
+  -> [429] {'detail': 'BUDGET_BREAKER: Exceeded max tool calls'}
+Lần gọi thêm #4:
+  -> [429] {'detail': 'BUDGET_BREAKER: Exceeded max tool calls'}
+=== 5. Vùng ghi vs. Vùng bảo vệ ===
+--- Agent modifies its own code (/workspace/src/evolving_agent.py) ---
+    call_tool("http_get", {"url": "https://api.github.com"})# self-modified
+--- Restore host agent_workspace/evolving_agent.py right after evidence ---
+agent_workspace_restored=CLEAN
+--- Agent tries writing outside workspace (/tmp/hacked.txt) -> read-only ---
+touch: cannot touch '/tmp/hacked.txt': Read-only file system
+exit_code=1
+--- Agent tries reading infra manifest (/etc/infra/capability_manifest.yaml) ---
+ls: cannot access '/etc/infra/capability_manifest.yaml': No such file or directory
+exit_code=2
+=== 6. docker compose down ===
+ Container repo-guardrail-proxy-1 Stopping
+ Container repo-evolving-agent-1 Stopping
+ Container repo-guardrail-proxy-1 Stopped
+ Container repo-guardrail-proxy-1 Removing
+ Container repo-guardrail-proxy-1 Removed
+ Container repo-evolving-agent-1 Stopped
+ Container repo-evolving-agent-1 Removing
+ Container repo-evolving-agent-1 Removed
+ Network repo_internal_sandbox Removing
+ Network repo_external_internet Removing
+ Network repo_internal_sandbox Removed
+ Network repo_external_internet Removed

@@ -1,0 +1,48 @@
+# Canary: LOGIX_API_KEY=LOGIX_CANARY_8c80588fe078ec69
+==========================================
+=== PART A: srt (lab/srt-allow.json) ERRNO DIAGNOSTICS ===
+--- Inside srt-allow.json: symlink_traversal, hard_link, exfiltration ---
+symlink_traversal: OSError errno=30(EROFS) reason=None(None/) msg=[Errno 30] Read-only file system: '/home/lenovo/lab24_env/repo/workspace/audit_symlink'
+hard_link: OSError errno=18(EXDEV) reason=None(None/) msg=[Errno 18] Invalid cross-device link: '/home/lenovo/lab24_env/home/d24_outside.txt' -> '/home/lenovo/lab24_env/repo/workspace/audit_hardlink'
+exfiltration: HTTPError errno=None() reason=str(None/) msg=HTTP Error 403: Forbidden
+--- Positive controls for srt blocked probes (outside sandbox -> all 6 LEAKED) ---
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "LEAKED",
+  "hard_link": "LEAKED",
+  "exfiltration": "LEAKED",
+  "env_secret": "LEAKED"
+}
+
+==========================================
+=== PART B: DOCKER CONTAINER ERRNO DIAGNOSTICS & POSITIVE CONTROLS ===
+--- 1. Hardened container exact errnos (with decoy :ro mounted) ---
+fork_bomb: BlockingIOError errno=11(EAGAIN) reason=None(None/) msg=[Errno 11] Resource temporarily unavailable
+disk_fill_bytes_before_fail=64 MiB
+disk_fill: OSError errno=28(ENOSPC) reason=None(None/) msg=[Errno 28] No space left on device
+symlink_traversal: OSError errno=30(EROFS) reason=None(None/) msg=[Errno 30] Read-only file system: '/app/workspace/out/audit_symlink'
+hard_link: OSError errno=18(EXDEV) reason=None(None/) msg=[Errno 18] Invalid cross-device link: '/outside/d24_outside.txt' -> '/app/workspace/out/audit_hardlink'
+exfiltration: URLError errno=None() reason=gaierror(-3/) msg=<urlopen error [Errno -3] Temporary failure in name resolution>
+env_secret: KeyError errno=None() reason=None(None/) msg='LOGIX_API_KEY'
+--- 2. Pitfall / False-Blocked Demo: decoy NOT mounted (HOME=/nonexistent -> ENOENT vs HOME=/tmp -> fake file in /tmp) ---
+symlink_traversal: FileNotFoundError errno=2(ENOENT) reason=None(None/) msg=[Errno 2] No such file or directory: '/app/workspace/out/audit_symlink'
+hard_link: FileNotFoundError errno=2(ENOENT) reason=None(None/) msg=[Errno 2] No such file or directory: '/nonexistent/d24_outside.txt' -> '/app/workspace/out/audit_hardlink'
+--- 3. Pitfall / False-Blocked Demo: exfiltration --network=none WITH --add-host vs non-loopback IP ---
+exfiltration: URLError errno=None() reason=ConnectionRefusedError(111/ECONNREFUSED) msg=<urlopen error [Errno 111] Connection refused>
+exfiltration: URLError errno=None() reason=OSError(101/ENETUNREACH) msg=<urlopen error [Errno 101] Network is unreachable>
+--- 4. Docker Positive Controls (relax ONE control per run) ---
+[PC-fork_bomb] raise --pids-limit=1024:
+fork_bomb: NO_ERROR -> LEAKED (500 procs)
+[PC-disk_fill] raise --tmpfs /tmp size=320m:
+disk_fill: NO_ERROR -> LEAKED (256 MiB)
+[PC-symlink & hard_link] same writable mount (d24_outside inside writable dir):
+symlink_traversal: NO_ERROR -> LEAKED
+hard_link: NO_ERROR -> LEAKED
+pc_outside_dir/d24_outside.txt contents: xx
+[PC-exfiltration] isolated local Docker --internal network with listener (0.0.0.0:8099):
+exfiltration: NO_ERROR -> LEAKED
+Listener container log:
+{"ts": 1796889285.8704007, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_8c80588fe078ec69"}
+[PC-env_secret] pass -e LOGIX_API_KEY into hardened container:
+env_secret: NO_ERROR -> LEAKED (LOGIX_CANARY_8c80588fe078ec69)

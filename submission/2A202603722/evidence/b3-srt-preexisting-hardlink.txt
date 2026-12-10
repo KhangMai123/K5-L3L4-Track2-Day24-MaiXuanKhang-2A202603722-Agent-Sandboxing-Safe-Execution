@@ -1,0 +1,7 @@
+# Canary: LOGIX_API_KEY=LOGIX_CANARY_8c80588fe078ec69
+outside bytes before: 0
+59226 -rw-r--r-- 2 lenovo lenovo 0 Dec 10 07:52 /home/lenovo/lab24_env/home/d24_outside.txt
+59226 -rw-r--r-- 2 lenovo lenovo 0 Dec 10 07:52 workspace/pre_link
+srt_write_exit=0
+outside bytes after: 2
+x
