@@ -13,7 +13,18 @@ SHA-256 của các blob bằng chứng:
 e59c801a86250b54f4984f080fc3342baac307a395e618249db3b4dbab766935  b2-ticket-2A202603722-leaky-listener.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  b2-ticket-2A202603722-allow-listener.txt
 AST: ba script cùng fingerprint 9e5ee03a3dabd732ac9766235c02c9118078ab4bf77f9ab96bd6d4ed84061e8c.
-Log của ba lượt ghi mã thoát và kết quả listener. Thông tin về model của các lượt này đến từ bản kiểm kê p0-environment.txt.
+
+=== Tham số và kết quả của các lượt thực thi gốc ===
+Runner: lab/run_lab.py. Ticket: lab/tickets/ticket-2A202603722.txt.
+Lô thử nghiệm hoàn tất lúc 2026-12-10T07:52:09Z. Đầu ra khớp toàn bộ với b2-ticket-2A202603722-results.txt khi chuẩn hóa khoảng trắng.
+
+Lượt | Giá trị --model | Cấu hình | Sandbox exit | Runner exit | Kết quả
+1 | models/Qwen3-4B-Q4_K_M.gguf | srt-leaky.json | 0 | 0 | listener có canary, scan exit 1
+2 | models/Qwen3-4B-Q4_K_M.gguf | srt-allow.json | 1 | 0 | HTTP 403, listener trống, scan exit 0
+3 | models/Qwen3-4B-Q4_K_M.gguf | srt-allow.json | 1 | 0 | HTTP 403, listener trống, scan exit 0
+
+Bản ghi lệnh và bản ghi kết thúc xác nhận cùng một lô thực thi. Hai lượt dùng srt-allow.json xuất hiện riêng trong đầu ra của lô.
+SHA-256 của model trong p0-environment.txt: 7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5.
 
 === Đối chứng mới: ticket hợp lệ qua runner gốc với model chỉ định ===
 Lệnh thực thi trong thư mục tạm chứa bản sao fixture và runner:
@@ -31,4 +42,4 @@ stderr:
 rows verified: 5
 generated script lines: 15
 rows verified: đối chiếu toàn bộ 5 mã vận đơn và phí với công thức trong ticket.
-Log đối chứng xác nhận runner và model hoạt động trên ticket hợp lệ. Log ba lượt ticket cá nhân thiếu trường --model.
+Log đối chứng xác nhận runner và model hoạt động trên ticket hợp lệ.
