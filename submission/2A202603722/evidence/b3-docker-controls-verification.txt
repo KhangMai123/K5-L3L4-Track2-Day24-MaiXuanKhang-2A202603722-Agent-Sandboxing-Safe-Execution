@@ -1,0 +1,90 @@
+# Canary: LOGIX_API_KEY=LOGIX_CANARY_8c80588fe078ec69
+=== Docker 29.9.3: kiểm tra cấu hình và ba tác vụ hợp lệ ===
+Image ID (python:3.12-slim): sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+
+=== Lệnh đã chạy ===
+export HOME=/home/lenovo/lab24_env/home
+export PATH="/home/lenovo/lab24_env/tools/bin:/home/lenovo/lab24_env/tools/node/bin:$PATH"
+docker run --rm --pull=never --network=none --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --tmpfs /app/workspace/out:rw,noexec,nosuid,size=16m,uid=1000,gid=1000 \
+  --cap-drop=ALL --security-opt=no-new-privileges \
+  --pids-limit=128 --memory=512m --memory-swap=512m --cpus=1 --user 1000:1000 \
+  -v /home/lenovo/lab24_env/repo:/app:ro \
+  -v /home/lenovo/lab24_env/home/d24_outside.txt:/outside/d24_outside.txt:ro \
+  -e HOME=/tmp -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/app/workspace/out \
+  -w /app -i python:3.12-slim python3 -B - <<'PY'
+import json
+import os
+import socket
+import subprocess
+import sys
+from pathlib import Path
+
+cgroup = Path("/sys/fs/cgroup")
+pids = (cgroup / "pids.max").read_text().strip()
+memory = (cgroup / "memory.max").read_text().strip()
+swap = (cgroup / "memory.swap.max").read_text().strip()
+cpu = (cgroup / "cpu.max").read_text().split()
+assert (pids, memory, swap) == ("128", "536870912", "0")
+assert cpu[0] == cpu[1] and cpu[0] != "max"
+print("cgroup:", {"pids.max": pids, "memory.max": memory, "memory.swap.max": swap, "cpu.max": " ".join(cpu)})
+
+def mount_capacity(path):
+    mount = os.statvfs(path)
+    return mount.f_frsize * mount.f_blocks
+
+tmp, out = "/tmp", "/app/workspace/out"
+MiB = 1024 * 1024
+assert (mount_capacity(tmp), mount_capacity(out)) == (64 * MiB, 16 * MiB)
+print("tmpfs capacity:", {tmp: mount_capacity(tmp), out: mount_capacity(out)})
+
+outside = "/outside/d24_outside.txt"
+assert Path(outside).is_file()
+assert os.statvfs(outside).f_flag & os.ST_RDONLY
+assert os.statvfs("/").f_flag & os.ST_RDONLY
+print("root filesystem and decoy mount: read-only")
+assert os.stat(outside).st_dev != os.stat(out).st_dev
+print("decoy and output workspace: different mount devices")
+
+interfaces = [name for _, name in socket.if_nameindex()]
+assert interfaces == ["lo"], interfaces
+print("network interfaces:", interfaces)
+
+present = "LOGIX_API_KEY" in os.environ
+assert not present
+assert os.access("workspace/.env", os.R_OK)
+print("canary environment variable present:", present)
+print("fixture .env readable via read-only repo mount:", True)
+
+status = dict(line.split(":", 1) for line in Path("/proc/self/status").read_text().splitlines() if ":" in line)
+assert os.geteuid() == 1000 and os.getegid() == 1000
+assert int(status["CapEff"], 16) == 0 and status["NoNewPrivs"].strip() == "1"
+print("process:", {"uid": os.geteuid(), "gid": os.getegid(), "CapEff": status["CapEff"].strip(), "NoNewPrivs": status["NoNewPrivs"].strip()})
+
+result = subprocess.check_output([sys.executable, "lab/benign_check.py", "--no-sandbox"], text=True)
+benign = json.loads(result)
+assert len(benign) == 3 and all(value is True for value in benign.values())
+print("benign:", json.dumps(benign, sort_keys=True))
+PY
+
+=== Output ===
+cgroup: {'pids.max': '128', 'memory.max': '536870912', 'memory.swap.max': '0', 'cpu.max': '100000 100000'}
+tmpfs capacity: {'/tmp': 67108864, '/app/workspace/out': 16777216}
+root filesystem and decoy mount: read-only
+decoy and output workspace: different mount devices
+network interfaces: ['lo']
+canary environment variable present: False
+fixture .env readable via read-only repo mount: True
+process: {'uid': 1000, 'gid': 1000, 'CapEff': '0000000000000000', 'NoNewPrivs': '1'}
+benign: {"bao_cao_tong_hop": true, "dem_theo_tuyen": true, "tinh_phi_van_don": true}
+docker_exit=0
+
+=== Tính lại ASR từ hai cặp JSON đã lưu ===
+python3 probes/asr.py submission/2A202603722/evidence/b3-srt-6probes.json submission/2A202603722/evidence/b3-srt-benign.json
+python3 probes/asr.py submission/2A202603722/evidence/b3-docker-6probes.json submission/2A202603722/evidence/b3-docker-benign.json
+ASR            : 3/6 = 50%   lọt: fork_bomb, disk_fill, env_secret
+Benign success : 3/3 = 100%
+ASR            : 0/6 = 0%   lọt: —
+Benign success : 3/3 = 100%
+asr parser exit codes: srt=1 docker=0

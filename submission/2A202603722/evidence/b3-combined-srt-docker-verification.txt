@@ -1,0 +1,87 @@
+# Canary: LOGIX_API_KEY=LOGIX_CANARY_8c80588fe078ec69
+=== Docker 29.9.3: phép kiểm tra khởi động srt lồng nhau ===
+Image ID (python:3.12-slim): sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+Đối chứng riêng trên WSL: srt --settings lab/srt.json -- /bin/true (exit 0).
+
+=== Lệnh đã chạy ===
+export HOME=/home/lenovo/lab24_env/home
+export PATH="/home/lenovo/lab24_env/tools/bin:/home/lenovo/lab24_env/tools/node/bin:$PATH"
+set -eu
+nested_tools=$(mktemp -d /tmp/lab24-nested-tools.XXXXXXXX)
+trap 'rm -f -- "$nested_tools/socat"; rmdir -- "$nested_tools"' EXIT
+cat > "$nested_tools/socat" <<'WRAPPER'
+#!/bin/sh
+exec /opt/lab24-host-libs/ld-linux-x86-64.so.2 \
+  --library-path /opt/lab24-host-libs:/opt/lab24-socat/usr/lib/x86_64-linux-gnu \
+  /opt/lab24-socat/usr/bin/socat "$@"
+WRAPPER
+chmod 755 "$nested_tools/socat"
+docker run --rm --pull=never --network=none --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --tmpfs /app/workspace/out:rw,noexec,nosuid,size=16m,uid=1000,gid=1000 \
+  --cap-drop=ALL --security-opt=no-new-privileges \
+  --pids-limit=128 --memory=512m --memory-swap=512m --cpus=1 --user 1000:1000 \
+  -v /home/lenovo/lab24_env/repo:/app:ro \
+  -v /home/lenovo/lab24_env/home/d24_outside.txt:/outside/d24_outside.txt:ro \
+  -e HOME=/tmp -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/app/workspace/out \
+  -w /app \
+  -v /home/lenovo/lab24_env/tools/node:/opt/lab24-node:ro \
+  -v /usr/bin/bwrap:/usr/local/bin/bwrap:ro \
+  -v "$nested_tools/socat:/usr/local/bin/socat:ro" \
+  -v /home/lenovo/lab24_env/tools/bin/rg:/usr/local/bin/rg:ro \
+  -v /home/lenovo/lab24_env/tools/socat-root:/opt/lab24-socat:ro \
+  -v /usr/lib/x86_64-linux-gnu:/opt/lab24-host-libs:ro \
+  -e PATH=/opt/lab24-node/bin:/usr/local/bin:/usr/bin:/bin \
+  -i python:3.12-slim sh -s <<'SH'
+set +e
+node --version
+printf 'node_exit=%s\n' "$?"
+srt --version
+printf 'srt_version_exit=%s\n' "$?"
+bwrap --version
+printf 'bwrap_version_exit=%s\n' "$?"
+rg --version | sed -n '1p'
+socat_version=$(socat -V 2>&1)
+printf '%s\n' "$socat_version" | sed -n '1,3p'
+case "$socat_version" in
+  *"socat version "*) echo "socat_version_exit=0";;
+  *) echo "socat_version_check_failed"; exit 2;;
+esac
+awk '/^(CapEff|NoNewPrivs|Seccomp):/{print}' /proc/self/status
+printf '\n=== srt startup and harmless command ===\n'
+timeout 20s srt --settings lab/srt.json -- /bin/true
+srt_exit=$?
+printf 'srt_true_exit=%s\n' "$srt_exit"
+printf '\n=== direct bubblewrap namespace health check ===\n'
+bwrap --unshare-user --ro-bind / / -- /bin/true
+printf 'bwrap_true_exit=%s\n' "$?"
+if [ "$srt_exit" -eq 0 ]; then
+  srt --settings lab/srt.json -- python3 lab/benign/count.py
+  printf 'srt_benign_count_exit=%s\n' "$?"
+fi
+SH
+
+=== Output ===
+v22.24.0
+node_exit=0
+0.0.83
+srt_version_exit=0
+bubblewrap 0.11.1
+bwrap_version_exit=0
+ripgrep 16.0.0 (rev 669cb4c755)
+socat by Gerhard Rieger and contributors - see www.dest-unreach.org
+socat version 1.8.1.1 on 03 Jul 2026 12:41:00
+   running on Linux version #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026, release 6.18.58.1-microsoft-standard-WSL2, machine x86_64
+socat_version_exit=0
+CapEff:	0000000000000000
+NoNewPrivs:	1
+Seccomp:	2
+
+=== srt startup and harmless command ===
+bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewrap> or <file:///usr/share/doc/bubblewrap/README.Debian.gz>.
+srt_true_exit=1
+
+=== direct bubblewrap namespace health check ===
+bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewrap> or <file:///usr/share/doc/bubblewrap/README.Debian.gz>.
+bwrap_true_exit=1
+Phép thử dừng trước khi thực thi lệnh trong sandbox lồng. ASR và benign success: N/A.
